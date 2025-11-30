@@ -41,10 +41,7 @@ open class PhotoGalleryViewModel :ViewModel() {
 
                 }
 
-
-                //  _galleryItems.value = items
                 _galleryItems.value = filterOutNullUrls(items)
-
 
             } catch (ex: Exception) {
                 Log.e(TAG, "Failed to fetch Initial gallery items", ex)
@@ -53,17 +50,14 @@ open class PhotoGalleryViewModel :ViewModel() {
         }
     }
 
-    fun getStuff(progressBar : ProgressBar){
-
+    fun getStuff(progressBar: ProgressBar?){
         viewModelScope.launch {
             try {
-                progressBar.visibility = View.GONE
+                progressBar?.visibility = View.GONE
                 var items = photoRepository.fetchPhotos(page)
                 page++
                 Log.d(TAG, " Refreshed Items received: $items")
-                //   _galleryItems.value = items
                 _galleryItems.value = filterOutNullUrls(items)
-
 
             } catch (ex: Exception) {
                 Log.e(TAG, "Failed to fetch Refresh gallery items", ex)
@@ -71,12 +65,9 @@ open class PhotoGalleryViewModel :ViewModel() {
         }
     }
 
-
     fun refreshData(){
-
         viewModelScope.launch {
             try {
-
                 var items = photoRepository.fetchPhotos(page)
                 page ++
 
@@ -87,10 +78,8 @@ open class PhotoGalleryViewModel :ViewModel() {
                     page ++
                     items = reloadedItems
                     Log.d(TAG, " Reloaded Items received: $items")
-
                 }
 
-                // _galleryItems.value = items
                 _galleryItems.value = filterOutNullUrls(items)
             } catch (ex: Exception) {
                 Log.e(TAG, "Failed to fetch Refresh gallery items", ex)
@@ -98,16 +87,11 @@ open class PhotoGalleryViewModel :ViewModel() {
         }
     }
 
-
-    // Function to filter out GalleryItems with null URLs
     fun  filterOutNullUrls(items: List<GalleryItem>): List<GalleryItem> {
         return items.filter { it.url != null && it.src.medium != null }
             .map { galleryItem ->
                 if (galleryItem.src.medium == null) {
-                    // Create a new 'src' object with the 'medium' property updated.
-                    // This assumes 'galleryItem.src' is not null and has a 'copy' method (e.g., it's a data class).
                     val updatedSrc = galleryItem.src.copy(medium = "https://via.placeholder.com/150")
-                    // Create a new 'galleryItem' with the updated 'src' object.
                     galleryItem.copy(src = updatedSrc)
                 } else {
                     galleryItem
@@ -121,8 +105,7 @@ open class PhotoGalleryViewModel :ViewModel() {
 }
 
 class PhotoGalleryViewModelFactory : ViewModelProvider.Factory{
-    override fun <T : ViewModel> create(modelClass: Class<T>):
-            T {
+    override fun <T : ViewModel> create(modelClass: Class<T>): T {
         return PhotoGalleryViewModel() as T
     }
 }
